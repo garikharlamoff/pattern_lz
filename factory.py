@@ -19,7 +19,7 @@ class Plane(Transport):
 
 class Logistics(ABC):
     @abstractmethod
-    def factory_method(self) -> Transport:
+    def factory_method(self):
         pass
     
     def plan_delivery(self) -> str:
@@ -28,15 +28,15 @@ class Logistics(ABC):
         return result
     
 class RoadLogistics(Logistics):
-    def factory_method(self) -> Transport:
+    def factory_method(self):
         return Truck()
 
 class SeaLogistics(Logistics):
-    def factory_method(self) -> Transport:
+    def factory_method(self):
         return Ship()
 
 class AirLogistics(Logistics):
-    def factory_method(self) -> Transport:
+    def factory_method(self):
         return Plane()
 
 def client_delivery(logistics: Logistics):

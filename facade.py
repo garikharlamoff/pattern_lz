@@ -1,42 +1,75 @@
-class Subsystem1:
-    def operation1(self) -> str:
-        return "Subsystem1: Ready!"
+class VideoFile:
+    def __init__(self, filename: str):
+        self.filename = filename
+    
+    def get_filename(self):
+        return self.filename
 
-    def operation_n(self) -> str:
-        return "Subsystem1: Go!"
+class Codec:
+    pass
 
-class Subsystem2:
-    def operation1(self) -> str:
-        return "Subsystem2: Get ready!"
+class OggCompressionCodec(Codec):
+    def __init__(self):
+        self.type = "ogg"
 
-    def operation_z(self) -> str:
-        return "Subsystem2: Fire!"
+class MPEG4CompressionCodec(Codec):
+    def __init__(self):
+        self.type = "mp4"
 
-class Facade:
-    def __init__(self, subsystem1: Subsystem1, subsystem2: Subsystem2) -> None:
-        self._subsystem1 = subsystem1 or Subsystem1()
-        self._subsystem2 = subsystem2 or Subsystem2()
+class VideoConverter:
+    def convert(self, filename: str, format: str):
+        return f"VideoConverter: Конвертирован {filename} в формат {format}"
 
-    def operation(self) -> str:
+class AudioMixer:
+    def fix_audio(self, video_file: VideoFile):
+        return f"AudioMixer: Аудио для {video_file.get_filename()} настроено"
+
+class BitrateReader:
+    @staticmethod
+    def read(filename: str):
+        return f"BitrateReader: Прочитан файл {filename}"
+    
+    @staticmethod
+    def convert(data: str, codec: Codec):
+        return f"BitrateReader: Конвертированы данные с кодеком {codec.type}"
+
+class VideoConversionFacade:
+    def __init__(self):
+        self._converter = VideoConverter()
+        self._audio_mixer = AudioMixer()
+        self._bitrate_reader = BitrateReader()
+    
+    def convert_video(self, filename: str, format: str):
         results = []
-        results.append("Facade initializes subsystems:")
-        results.append(self._subsystem1.operation1())
-        results.append(self._subsystem2.operation1())
-        results.append("Facade orders subsystems to perform the action:")
-        results.append(self._subsystem1.operation_n())
-        results.append(self._subsystem2.operation_z())
+        results.append("VideoConversionFacade: Начинаю конвертацию видео...\n")
+        video_file = VideoFile(filename)
+        results.append(f"Создан объект: {video_file.get_filename()}")
+        read_data = self._bitrate_reader.read(filename)
+        results.append(f"{read_data}")
+
+        if format == "mp4":
+            codec = MPEG4CompressionCodec()
+        else:
+            codec = OggCompressionCodec()
+
+        results.append(f"Выбран кодек: {codec.type}")
+        converted = self._bitrate_reader.convert(read_data, codec)
+        results.append(f"{converted}")
+        audio_fixed = self._audio_mixer.fix_audio(video_file)
+        results.append(f"{audio_fixed}")
+        final_result = self._converter.convert(filename, format)
+        results.append(f"{final_result}")
+        results.append("\nVideoConversionFacade: Конвертация завершена успешно!")
         return "\n".join(results)
 
 
-def client_code(facade: Facade) -> None:
-    print(facade.operation(), end="")
-
+def client_code(facade: VideoConversionFacade):
+    result = facade.convert_video("my_video.avi", "mp4")
+    print(result)
 
 def main():
-    subsystem1 = Subsystem1()
-    subsystem2 = Subsystem2()
-    facade = Facade(subsystem1, subsystem2)
+    facade = VideoConversionFacade()
     client_code(facade)
 
-if __name__ =="__main__":
+if __name__ == "__main__":
     main()

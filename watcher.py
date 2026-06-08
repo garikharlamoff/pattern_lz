@@ -6,67 +6,64 @@ from typing import List
 
 class Subject(ABC):
     @abstractmethod
-    def attach(self, observer: Observer) -> None:
+    def attach(self, observer: Observer):
         pass
 
     @abstractmethod
-    def detach(self, observer: Observer) -> None:
+    def detach(self, observer: Observer):
         pass
 
     @abstractmethod
-    def notify(self) -> None:
+    def notify(self):
         pass
 
-class ConcreteSubject(Subject):
+class BelarusNews(Subject):
     _state: int = None
     _observers: List[Observer] = []
 
-    def attach(self, observer: Observer) -> None:
-        print("Subject: Attached an observer.")
+    def attach(self, observer: Observer):
+        print("BelarusNews: Прикреплен наблюдатель.")
         self._observers.append(observer)
 
-    def detach(self, observer: Observer) -> None:
+    def detach(self, observer: Observer):
         self._observers.remove(observer)
 
-    def notify(self) -> None:
-        print("Subject: Notifying observers...")
+    def notify(self):
+        print("BelarusNews: Уведомление наблюдателей...")
         for observer in self._observers:
             observer.update(self)
 
-    def some_business_logic(self) -> None:
-        print("\nSubject: I'm doing something important.")
+    def breaking_news(self):
+        print("\nBelarusNews: Появилась важная новость!")
         self._state = randrange(0, 10)
-
-        print(f"Subject: My state has just changed to: {self._state}")
+        print(f"BelarusNews: Важность новости: {self._state}")
         self.notify()
 
 class Observer(ABC):
     @abstractmethod
-    def update(self, subject: Subject) -> None:
+    def update(self, subject: Subject):
         pass
 
-class ConcreteObserverA(Observer):
-    def update(self, subject: Subject) -> None:
+class First(Observer):
+    def update(self, subject: Subject):
         if subject._state < 3:
-            print("ConcreteObserverA: Reacted to the event")
+            print("Первый Информационный: Транслируем новости немедленно")
 
-
-class ConcreteObserverB(Observer):
-    def update(self, subject: Subject) -> None:
+class MIR(Observer):
+    def update(self, subject: Subject):
         if subject._state == 0 or subject._state >= 2:
-            print("ConcreteObserverB: Reacted to the event")
-
+            print("MIR: Объявляем новости в эфире")
 
 def main():
-    subject = ConcreteSubject()
-    observer_a = ConcreteObserverA()
+    subject = BelarusNews()
+    observer_a = First()
     subject.attach(observer_a)
-    observer_b = ConcreteObserverB()
+    observer_b = MIR()
     subject.attach(observer_b)
-    subject.some_business_logic()
-    subject.some_business_logic()
+    subject.breaking_news()
+    subject.breaking_news()
     subject.detach(observer_a)
-    subject.some_business_logic()
+    subject.breaking_news()
 
-if __name__ =="__main__":
+if __name__ == "__main__":
     main()
